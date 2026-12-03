@@ -453,6 +453,16 @@
   .fog-warn { color: #f0a640; background: rgba(240,166,64,.14); }
   .fog-info { color: #a9b8c8; background: rgba(169,184,200,.12); }
   .wt-badge { color: #e8a53d; background: rgba(232,165,61,.13); }
+  /* Oberregionen, Altmühltal-Kachel, Berg-Gruppen */
+  .sky-text { display: flex; align-items: flex-end; justify-content: flex-end; text-align: right; padding: 0 0.9rem 0.7rem; }
+  .sky-text span { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700;
+    font-size: clamp(1.05rem, 4.2vw, 1.5rem); letter-spacing: .02em; color: rgba(255,255,255,.30);
+    transform: rotate(-4deg); text-transform: uppercase; line-height: 1.15; }
+  .sl-group-info { display: block; font-size: 0.74rem; color: var(--muted); margin-top: 0.1rem; }
+  .sl-chev { margin-left: 0.4rem; font-size: 0.62rem; opacity: .8; }
+  .sl-subrows { display: flex; flex-direction: column; gap: 0.4rem; margin: -0.1rem 0 0.4rem 1.4rem;
+    padding-left: 0.6rem; border-left: 2px solid var(--border); }
+  .sl-sub-row { transform: scale(.98); transform-origin: left center; }
   /* Modul 8: Webcam-Reiter & Schnee */
   .day-tab-cam .dt-date { white-space: nowrap; }
   .cam-panel { display: flex; flex-direction: column; gap: 0.7rem; }
@@ -1913,7 +1923,7 @@
 <div class="wrap">
   <header>
     <h1>Flugwetter Ostbayern</h1>
-    <p class="subtitle">Flugbedingungen für Startplätze in sechs Regionen. Region antippen &ndash; der beste Startplatz steht ganz oben.</p>
+    <p class="subtitle">Flugbedingungen für Startplätze in Bayern, Tirol und Venetien/Friaul. Region antippen &ndash; der beste Startplatz steht ganz oben.</p>
   </header>
 
   <div id="error"></div>
@@ -2357,6 +2367,59 @@
     },
   ];
 
+  // Südalpen (03.12.2026, DHV-Geländedatenbank)
+  const SITES_BASSANO = [
+    {
+      name: "Bassano Stella Alpina", lat: 45.8194, lon: 11.7634, elevation: 712, landingAlt: 184,
+      optimalDir: [135, 195], nogoDir: [315, 15], // DHV-Geländedatenbank
+      note: "Borso del Grappa/Semonzo (I). Leichter Startplatz, auch Schulung; Flycard Pflicht (Start-/Landegebühr) (Quellen: DHV-Geländedatenbank 'SO-S' + Talbroschüre San Martino 'Süd' + Papillon 'SO', Richtung bestätigt)",
+      isHome: true,
+    },
+    {
+      name: "Bassano Bepi", lat: 45.8234, lon: 11.7688, elevation: 837, landingAlt: 184,
+      optimalDir: [135, 210], nogoDir: [315, 30], // DHV-Geländedatenbank
+      note: "Borso del Grappa (I), Startplatz 'da Beppi'/Tappeti am Col del Puppolo, leicht, auch Schulung; Flycard Pflicht (Quellen: DHV-Geländedatenbank 'SO-S' + San Martino 'S/SO/SW' + Papillon 'Süd', Richtung bestätigt)",
+    },
+    {
+      name: "Bassano Casette", lat: 45.8283, lon: 11.7680, elevation: 980, landingAlt: 184,
+      optimalDir: [235, 290], nogoDir: [55, 110], // DHV-Geländedatenbank
+      note: "Borso del Grappa (I), Col Serai, Weststart; Schulung erst ab 15 Flügen Erfahrung (Quellen: DHV-Geländedatenbank 'W' + San Martino 'W/SW', Richtung bestätigt)",
+    },
+    {
+      name: "Bassano Panettone", lat: 45.8615, lon: 11.8039, elevation: 1558, landingAlt: 184,
+      optimalDir: [135, 225], nogoDir: [315, 45], // DHV-Geländedatenbank
+      note: "Monte Grappa (I), hoher Start für Strecke; ganzjährig Thermik, Strecke Richtung Osten (Piave) einfacher als nach Westen über die Brenta (Quelle: DHV-Geländedatenbank, ungeprüft)",
+    },
+  ];
+  const SITES_FELTRE = [
+    {
+      name: "Monte Avena", lat: 46.0297, lon: 11.8264, elevation: 1394, landingAlt: 312,
+      optimalDir: [150, 215], nogoDir: [330, 35], // DHV-Geländedatenbank
+      note: "Feltre (I). Große Südflanke mit guter Thermik, Ausweichgebiet wenn Bassano voll ist; Toplanding möglich (Quellen: DHV-Geländedatenbank 'SO-S' + San Martino 'S/SW', Kern Süd bestätigt)",
+      isHome: true,
+    },
+  ];
+  const SITES_MEDUNO = [
+    {
+      name: "Monte Valinis", lat: 46.2307, lon: 12.8064, elevation: 975, landingAlt: 274,
+      optimalDir: [135, 225], nogoDir: [315, 45], // DHV-Geländedatenbank
+      note: "Meduno (I, Friaul). Einfach und beliebt, Toplanding möglich; Kontrollzone Aviano verhindert Strecke nach Süden in die Ebene; Fly Card Pflicht (Quelle: DHV-Geländedatenbank, ungeprüft)",
+      isHome: true,
+    },
+  ];
+
+  // Altmühltal: Böhming und Oberemmendorf aus der Bayerwald-Liste herauslösen.
+  const SITES_ALTMUEHL = ["Oberemmendorf", "Böhming"].map(n => {
+    const i = SITES_BAYERWALD.findIndex(x => x.name === n);
+    return i >= 0 ? SITES_BAYERWALD.splice(i, 1)[0] : null;
+  }).filter(Boolean);
+
+  // Berge mit mehreren Startplätzen: in der Liste als EIN Eintrag, aufklappbar.
+  const MOUNTAIN_PREFIXES = ["Brauneck", "Wallberg", "Blomberg", "Hohe Salve", "Choralpe", "Unterberghorn", "Hahnenkamm", "Bassano"];
+  function mountainOf(site) {
+    return site.mountain || MOUNTAIN_PREFIXES.find(m => site.name.startsWith(m)) || site.name;
+  }
+
   // Webcams: direkt einbindbare Bilder von foto-webcam.eu (Slug) bzw. Links zur
   // Webcam-Seite, wo es kein einbindbares Standbild gibt.
   const FOTO_WEBCAM = {
@@ -2376,15 +2439,29 @@
   };
 
   const REGIONS = [
-    { id: "bayerwald", name: "Bayerischer Wald", center: [49.02, 12.55], label: [49.05, 12.55], zoom: 9, sites: SITES_BAYERWALD },
+    { id: "bayerwald", name: "Bayerischer Wald", center: [49.02, 12.55], label: [49.05, 12.55], zoom: 9, flat: true, sites: SITES_BAYERWALD },
+    { id: "altmuehl", name: "Altmühltal", center: [48.96, 11.50], label: [48.96, 11.50], zoom: 10, flat: true, tileText: "be aware of the grandpas", sites: SITES_ALTMUEHL },
     { id: "allgau", name: "Allgäu", center: [47.50, 10.35], label: [47.80, 10.35], zoom: 10, sites: SITES_ALLGAU },
     { id: "werdenfels", name: "Werdenfelser Land", center: [47.46, 11.02], label: [47.30, 11.05], zoom: 10, sites: SITES_WERDENFELS },
+    { id: "muenchen", name: "Isarwinkel & Tegernsee", center: [47.69, 11.45], label: [47.80, 11.45], zoom: 10, sites: SITES_MUENCHEN },
     { id: "chiemgau", name: "Chiemgau", center: [47.75, 12.45], label: [47.98, 12.40], zoom: 10, sites: SITES_CHIEMGAU },
     { id: "berchtesgaden", name: "Berchtesgadener Land", center: [47.65, 12.92], label: [47.58, 13.05], zoom: 10, sites: SITES_BERCHTESGADEN },
-    { id: "muenchen", name: "Isarwinkel & Tegernsee", center: [47.69, 11.45], label: [47.80, 11.45], zoom: 10, sites: SITES_MUENCHEN },
     { id: "kitzbuehel", name: "Kitzbüheler Alpen", center: [47.50, 12.30], label: [47.40, 12.30], zoom: 10, sites: SITES_KITZBUEHEL },
     { id: "pinzgau", name: "Österreich (Pinzgau)", center: [47.35, 13.10], label: [47.15, 13.20], zoom: 8, sites: SITES_PINZGAU },
+    { id: "bassano", name: "Bassano / Monte Grappa", center: [45.83, 11.78], label: [45.83, 11.78], zoom: 11, south: true, sites: SITES_BASSANO },
+    { id: "feltre", name: "Feltre (Monte Avena)", center: [46.03, 11.83], label: [46.03, 11.83], zoom: 11, south: true, sites: SITES_FELTRE },
+    { id: "meduno", name: "Meduno (Monte Valinis)", center: [46.23, 12.81], label: [46.23, 12.81], zoom: 11, south: true, sites: SITES_MEDUNO },
   ];
+
+  // Oberregionen: oberste Ebene der Übersicht.
+  const SUPER_REGIONS = [
+    { id: "nordalpen", name: "Nordalpen", regions: ["allgau", "werdenfels", "muenchen", "chiemgau", "berchtesgaden", "kitzbuehel", "pinzgau"] },
+    { id: "flachland", name: "Flachland", regions: ["bayerwald", "altmuehl"] },
+    { id: "suedalpen", name: "Südalpen", regions: ["bassano", "feltre", "meduno"] },
+  ];
+  const superOf = regionId => SUPER_REGIONS.find(sr => sr.regions.includes(regionId));
+  const superRegions = sr => sr.regions.map(id => REGIONS.find(r => r.id === id)).filter(Boolean);
+  const isSouthSite = site => REGIONS.some(r => r.south && r.sites.includes(site));
 
   REGIONS.forEach(r => r.sites.forEach(site => {
     const slug = FOTO_WEBCAM[site.name];
@@ -2407,7 +2484,7 @@
   const FOEHN_NORTH = { lat: 47.2692, lon: 11.4041 }; // Innsbruck
   let foehnCache = null;
   function isAlpineSite(site) {
-    return REGIONS.some(r => r.id !== "bayerwald" && r.sites.includes(site));
+    return REGIONS.some(r => !r.flat && r.sites.includes(site));
   }
   function getFoehn() {
     if (foehnCache && Date.now() - foehnCache.t < 15 * 60 * 1000) return foehnCache.p;
@@ -2427,9 +2504,16 @@
     foehnCache = { t: Date.now(), p };
     return p;
   }
-  function foehnSentence(diff) {
+  function foehnSentence(diff, south) {
     if (!Number.isFinite(diff)) return "";
     const v = Math.abs(diff).toFixed(1).replace(".", ",");
+    if (south) { // Alpensüdseite: gefährlich ist hier der NORDföhn (Lee auf der Südseite)
+      if (diff <= -6) return `ACHTUNG Nordföhn: Innsbruck hat ${v} hPa mehr Druck als Bozen - starker Föhn, auf der Alpensüdseite gefährliche Turbulenz und Leerotoren. Nicht fliegen!`;
+      if (diff <= -4) return `Föhngefahr: Nordföhn wahrscheinlich (Innsbruck-Bozen ${v} hPa), Leeturbulenz auf der Alpensüdseite. Höchste Vorsicht oder am Boden bleiben.`;
+      if (diff >= 4) return `Südstau-Lage: Bozen hat ${v} hPa mehr Druck als Innsbruck - feuchte Südströmung, auf der Alpensüdseite Stauwolken und Regen möglich.`;
+      if (diff <= -2.5) return `Leichte Nordföhntendenz (${v} hPa) - Höhenwind und Böen im Blick behalten.`;
+      return "";
+    }
     if (diff >= 6) return `ACHTUNG Südföhn: Druckdifferenz Bozen-Innsbruck ${v} hPa - starker Föhn, in den Nordalpen gefährliche Turbulenz und Leerotoren. Nicht fliegen!`;
     if (diff >= 4) return `Föhngefahr: Druckdifferenz Bozen-Innsbruck ${v} hPa - Südföhn wahrscheinlich, Leeturbulenz in den Nordalpen. Höchste Vorsicht oder am Boden bleiben.`;
     if (diff <= -4) return `Nordföhn-Lage: Innsbruck hat ${v} hPa mehr Druck als Bozen - kräftige Nordströmung über den Alpenkamm, Lee-Effekte auf der Südseite.`;
@@ -3609,7 +3693,7 @@
         </div>
         <span class="wr-pressure"><span class="dot"></span>${pressureInfo.label} &middot; ${Math.round(d.pressure)} hPa</span>
       </div>
-      <p class="wr-text">${d.foehn != null && foehnSentence(d.foehn) ? `<strong>${foehnSentence(d.foehn)}</strong> ` : ""}${buildReportText(d)} <span class="wr-bestspot" id="wrBestSpot"></span></p>
+      <p class="wr-text">${d.foehn != null && foehnSentence(d.foehn, !!reportRegion().south) ? `<strong>${foehnSentence(d.foehn, !!reportRegion().south)}</strong> ` : ""}${buildReportText(d)} <span class="wr-bestspot" id="wrBestSpot"></span></p>
       <div class="wr-stats">
         <div class="wr-stat">
           <div class="wr-stat-label">Basishöhe (LCL)</div>
@@ -4256,7 +4340,7 @@
 
     const fogSentence = fogBriefing(site, rows);
     const layerSentence = inversionSentence ? "" : inversionBriefing(site, rows);
-    return `${foehnSentence(foehn)} ${fogSentence} ${stormSentence} ${windSentence} ${baseSentence} ${inversionSentence} ${layerSentence} ${seasonNote(season)} ${expectation} ${xcSentence}${insiderNote}`.replace(/\s+/g, " ").trim();
+    return `${foehnSentence(foehn, isSouthSite(site))} ${fogSentence} ${stormSentence} ${windSentence} ${baseSentence} ${inversionSentence} ${layerSentence} ${seasonNote(season)} ${expectation} ${xcSentence}${insiderNote}`.replace(/\s+/g, " ").trim();
   }
 
   const ICON_BRIEFING = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>';
@@ -4675,7 +4759,7 @@
   // 3-Tage-Stundenabruf (getSiteHourly, gecacht): ein Request pro Startplatz
   // reicht für alle drei Tage, ein Tageswechsel kostet keine neuen Requests.
   const TIER_LABEL = { hammer: "Top-Tag", thermal: "Thermik", flyable: "Fliegbar", strong: "Nur Erfahrene", nogo: "Kein Flug" };
-  const rg = { regionId: null, day: 0, foehn: null };
+  const rg = { regionId: null, superId: null, day: 0, foehn: null, openMountains: new Set() };
   const rgData = {};      // { [regionId]: [{ site, h }] } - Rohdaten, h = null bei Fehler
   const regionToday = {}; // { [regionId]: heutige Ergebnisse, beste zuerst } - für den Spot-Hinweis im Bericht
   let rgShown = [];       // aktuell gelistete Ergebnisse (für den Klick ins Detail-Modal)
@@ -4787,7 +4871,7 @@
     if (rg.foehn) return;
     getFoehn().then(f => {
       rg.foehn = f;
-      if (rg.regionId && rg.regionId !== "bayerwald") rgRender();
+      if (rg.regionId) rgRender();
     }).catch(() => {});
   }
 
@@ -4797,6 +4881,8 @@
     werdenfels: { seed: 5, hurst: 0.5 }, chiemgau: { seed: 33, hurst: 0.6 },
     berchtesgaden: { seed: 14, hurst: 0.48 }, pinzgau: { seed: 48, hurst: 0.55 },
     muenchen: { seed: 12, hurst: 0.58 }, kitzbuehel: { seed: 27, hurst: 0.6 },
+    bassano: { seed: 41, hurst: 0.55 }, feltre: { seed: 52, hurst: 0.6 }, meduno: { seed: 63, hurst: 0.58 },
+    nordalpen: { seed: 5, hurst: 0.5 }, flachland: { seed: 7, hurst: 1.0 }, suedalpen: { seed: 41, hurst: 0.55 },
   };
   function seededRand(seed) {
     let s = seed >>> 0;
@@ -4825,7 +4911,15 @@
   const ridgeCache = {};
   function ridgeSVG(region) {
     if (ridgeCache[region.id]) return ridgeCache[region.id];
-    const look = REGION_LOOK[region.id] || { seed: 1, hurst: 0.6 };
+    if (region.tileText) {
+      return (ridgeCache[region.id] = `<span class="sky-art sky-text" aria-hidden="true"><span>${rgEsc(region.tileText)}</span></span>`);
+    }
+    if (!region.sites) { // Oberregion: Kontur der ersten Unterregion mit eigenem Seed
+      const look = REGION_LOOK[region.id] || { seed: 3, hurst: 0.6 };
+      const sites = superRegions(region).flatMap(r => r.sites);
+      return ridgeSVG({ id: `_${region.id}`, sites, _look: look });
+    }
+    const look = region._look || REGION_LOOK[region.id] || { seed: 1, hurst: 0.6 };
     const maxElev = Math.max(...region.sites.map(s => s.elevation || 0));
     const tall = Math.max(0, Math.min(1, (maxElev - 700) / 2400));
     const fills = ["rgba(8,22,36,.30)", "rgba(6,18,30,.55)", "rgba(4,13,22,.90)"];
@@ -4875,13 +4969,45 @@
     const st = rg.regionId && rgPilots[rg.regionId];
     return st && st[site.name] ? st[site.name].count : 0;
   }
-  function siteRowHTML(r, idx) {
+  // Ein Eintrag pro Berg: bei mehreren Startplätzen zeigt die Zeile den aktuell
+  // besten, Antippen klappt alle Startplätze des Bergs auf.
+  function groupedRowsHTML(out) {
+    const groups = new Map();
+    out.forEach(r => {
+      const k = mountainOf(r.site);
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(r);
+    });
+    let idx = 0;
+    return [...groups.entries()].map(([k, list]) => {
+      const i = idx++;
+      if (list.length === 1) return siteRowHTML(list[0], i);
+      const open = rg.openMountains.has(k);
+      const head = siteRowHTML(list[0], i, { mountain: k, count: list.length, open });
+      const subs = open ? `<div class="sl-subrows">${list.map(r => siteRowHTML(r, -1, { sub: true, mountain: k })).join("")}</div>` : "";
+      return head + subs;
+    }).join("");
+  }
+
+  function launchLabel(site, mountain) {
+    const rest = site.name.slice(mountain.length).replace(/^[\s\-:]+/, "").trim();
+    return rest || site.name;
+  }
+
+  function siteRowHTML(r, idx, opt) {
+    opt = opt || {};
     const isTop = idx === 0 && r.verdict.score > 0 && !dirUnknown(r.site) && !(r.fog && r.fog.code === "launch");
     const g = r.windGusts >= GUST_NOGO ? " g-nogo" : r.windGusts >= GUST_STRONG ? " g-strong" : "";
-    return `<button type="button" class="sl-row st-${r.verdict.status}${isTop ? " top" : ""}${r.verdict.score < 0 ? " nogo" : ""}" data-site="${rgEsc(r.site.name)}">
-      <span class="sl-dial-wrap">${windDialSVG(r)}<span class="sl-rank">${idx + 1}</span></span>
+    const isGroup = !!opt.count;
+    const attr = isGroup ? `class="sl-row sl-mountain${opt.open ? " open" : ""} st-${r.verdict.status}${isTop ? " top" : ""}${r.verdict.score < 0 ? " nogo" : ""}" data-mountain="${rgEsc(opt.mountain)}" aria-expanded="${opt.open}"`
+      : `class="sl-row${opt.sub ? " sl-sub-row" : ""} st-${r.verdict.status}${isTop ? " top" : ""}${r.verdict.score < 0 ? " nogo" : ""}" data-site="${rgEsc(r.site.name)}"`;
+    const title = isGroup ? rgEsc(opt.mountain)
+      : opt.sub ? rgEsc(launchLabel(r.site, opt.mountain)) : r.site.name.replace("/", "/<wbr>");
+    const groupInfo = isGroup ? `<span class="sl-group-info">${opt.count} Startpl&auml;tze &middot; gerade am besten: ${rgEsc(launchLabel(r.site, opt.mountain))}<span class="sl-chev">${opt.open ? "&#9650;" : "&#9660;"}</span></span>` : "";
+    return `<button type="button" ${attr}>
+      <span class="sl-dial-wrap">${windDialSVG(r)}${idx >= 0 ? `<span class="sl-rank">${idx + 1}</span>` : ""}</span>
       <span class="sl-main">
-        <span class="sl-name">${r.site.name.replace("/", "/<wbr>")}</span>
+        <span class="sl-name">${title}</span>${groupInfo}
         <span class="sl-pill status-${r.verdict.status}">${r.verdict.title}</span>
         <span class="sl-sub">${r.site.elevation} m &middot; ${startLabel(r.site)}${isTop ? '<span class="top-badge">Top-Wahl</span>' : ""}${r.site.isHome ? '<span class="home-badge">Hauptgebiet</span>' : ""}${liveCount(r.site) ? `<span class="fog-badge live-badge" title="Live-Piloten in der Luft (OGN)">&#9679; ${liveCount(r.site)} live</span>` : ""}${r.wthermal ? `<span class="fog-badge wt-badge" title="Kalte, labile Luft + Sonne (${String(r.wthermal.lapse).replace(".", ",")} °C/100 m)">${r.wthermal.level === "brauchbar" ? "Thermik möglich" : "Schwache Thermik"}</span>` : ""}${fogBadgeHTML(r.fog)}${!r.fog && r.morningFog ? `<span class="fog-badge fog-info" title="Laut Modell vormittags Nebel/Hochnebel (unsicher)">Vormittags Nebel</span>` : ""}</span>
       </span>
@@ -4950,7 +5076,7 @@
   const ICON_REFRESH = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
   const ICON_BACK = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>';
 
-  function rgBarHTML(region) {
+  function rgBarHTML(region, sr) {
     const total = REGIONS.reduce((sum, r) => sum + r.sites.length, 0);
     const time = rgUpdated ? ` &middot; Stand ${rgUpdated.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}` : "";
     const basis = rg.day === 0
@@ -4960,11 +5086,25 @@
         ${DAY_NAMES.map((name, i) => `<button type="button" class="rg-day${i === rg.day ? " active" : ""}" data-day="${i}">${name}</button>`).join("")}
       </div>
       <div class="rg-basis">${basis}</div>`;
+    if (!region && sr) {
+      const regs = superRegions(sr);
+      return `<div class="rg-hero sky sky-none">
+        ${ridgeSVG(sr)}
+        <div class="rg-hero-top">
+          <button type="button" class="rg-back">${ICON_BACK}&Uuml;bersicht</button>
+          <button type="button" class="rg-icon-btn rg-refresh" aria-label="Aktualisieren">${ICON_REFRESH}</button>
+        </div>
+        <div class="rg-titlebox">
+          <h2 class="rg-title">${sr.name}</h2>
+          <div class="rg-meta">${regs.length} Regionen &middot; ${regs.reduce((n, r) => n + r.sites.length, 0)} Startpl&auml;tze${time}</div>
+        </div>
+      </div>` + days;
+    }
     if (!region) {
       return `<div class="rg-bar">
         <div class="rg-titlebox">
-          <h2 class="rg-title">Regionen</h2>
-          <div class="rg-meta">${REGIONS.length} Regionen &middot; ${total} Startpl&auml;tze${time}</div>
+          <h2 class="rg-title">Fluggebiete</h2>
+          <div class="rg-meta">${SUPER_REGIONS.length} Gebiete &middot; ${REGIONS.length} Regionen &middot; ${total} Startpl&auml;tze${time}</div>
         </div>
         <button type="button" class="rg-icon-btn rg-refresh" aria-label="Aktualisieren">${ICON_REFRESH}</button>
       </div>` + days;
@@ -4973,7 +5113,7 @@
     return `<div class="rg-hero sky sky-${tier}">
         ${ridgeSVG(region)}
         <div class="rg-hero-top">
-          <button type="button" class="rg-back">${ICON_BACK}Regionen</button>
+          <button type="button" class="rg-back">${ICON_BACK}${superOf(region.id) ? superOf(region.id).name : "Regionen"}</button>
           <button type="button" class="rg-icon-btn rg-refresh" aria-label="Aktualisieren">${ICON_REFRESH}</button>
         </div>
         <div class="rg-titlebox">
@@ -4984,15 +5124,59 @@
   }
 
   function foehnBannerHTML(region) {
-    if (region.id === "bayerwald" || !rg.foehn) return "";
+    if (region.flat || !rg.foehn) return "";
     const diff = rg.foehn[dateStrForOffset(rg.day)];
-    const text = foehnSentence(diff);
+    const text = foehnSentence(diff, !!region.south);
     if (!text) return "";
     return `<div class="rg-alert ${Math.abs(diff) >= 4 ? "severe" : "mild"}" role="alert">${text}</div>`;
   }
 
+  // Oberregion-Kachel: bester Berg über alle Unterregionen hinweg.
+  function superTileHTML(sr) {
+    const regs = superRegions(sr);
+    const loaded = regs.filter(r => rgData[r.id]);
+    const nSites = regs.reduce((n, r) => n + r.sites.length, 0);
+    const nMtn = new Set(regs.flatMap(r => r.sites.map(mountainOf))).size;
+    const meta = `${regs.length} Region${regs.length === 1 ? "" : "en"} &middot; ${nMtn} Berge &middot; ${nSites} Startpl&auml;tze`;
+    if (!loaded.length) {
+      return `<button type="button" class="rg-tile rg-super sky sky-none loading" data-super="${sr.id}">
+        ${ridgeSVG(sr)}<span class="rg-skel rg-skel-chip"></span>
+        <span class="rg-name">${sr.name}</span><span class="rg-count">${meta}</span>
+        <span class="rg-best"><span class="rg-skel rg-skel-line"></span></span></button>`;
+    }
+    const all = loaded.flatMap(r => rgBuildResults(rgData[r.id], rg.day).out.map(x => ({ ...x, _region: r })));
+    all.sort((a, b) => b.rank - a.rank);
+    const tier = all.reduce((a, r) => (REGION_TIER_RANK[r.tier] > REGION_TIER_RANK[a] ? r.tier : a), "nogo");
+    const best = all[0];
+    let bestHTML;
+    if (!best) bestHTML = `<span class="rg-best-name">Keine Daten</span>`;
+    else if (best.verdict.score > 0 && !(best.fog && best.fog.code === "launch")) {
+      bestHTML = `<span class="rg-best-label">Beste Wahl</span>
+        <span class="rg-best-name">${rgEsc(best.site.name)}</span>
+        <span class="rg-best-meta">${rgEsc(best._region.name)} &middot; ${Math.round(best.windSpeed)} km/h aus ${compass(best.windDirection)} &middot; ${best.verdict.title}</span>`;
+    } else if (best.verdict.score === 0) bestHTML = `<span class="rg-best-name">Kaum Wind</span><span class="rg-best-meta">Eher etwas f&uuml;r Abgleiter</span>`;
+    else bestHTML = `<span class="rg-best-name">Nichts fliegbar</span>`;
+    const pips = regs.map(r => {
+      const o = rgData[r.id] ? rgBuildResults(rgData[r.id], rg.day).out : [];
+      return o.length ? `<span class="rg-pip p-${o[0].verdict.status}" title="${rgEsc(r.name)}"></span>` : "";
+    }).join("");
+    const fitsN = all.filter(r => r.verdict.score >= 2).length;
+    return `<button type="button" class="rg-tile rg-super sky sky-${tier} tier-${tier}" data-super="${sr.id}">
+      ${ridgeSVG(sr)}
+      <span class="rg-chip">${TIER_LABEL[tier] || ""}</span>
+      <span class="rg-name">${sr.name}</span>
+      <span class="rg-count">${meta}</span>
+      <span class="rg-best">${bestHTML}<span class="rg-pips">${pips}<span class="rg-fits">${fitsN} Startpl&auml;tze passen</span></span></span>
+    </button>`;
+  }
+
   function rgRenderOverview() {
-    rgEl.innerHTML = rgBarHTML(null) + `<div class="rg-grid">${REGIONS.map(tileHTML).join("")}</div>`;
+    const sr = rg.superId && SUPER_REGIONS.find(x => x.id === rg.superId);
+    if (sr) {
+      rgEl.innerHTML = rgBarHTML(null, sr) + `<div class="rg-grid">${superRegions(sr).map(tileHTML).join("")}</div>`;
+    } else {
+      rgEl.innerHTML = rgBarHTML(null) + `<div class="rg-grid">${SUPER_REGIONS.map(superTileHTML).join("")}</div>`;
+    }
   }
 
   function rgRenderRegion(region) {
@@ -5008,7 +5192,7 @@
         body = `<div class="rg-empty">F&uuml;r diese Region konnten keine Wetterdaten geladen werden.<br><button type="button" class="rg-retry rg-refresh">Erneut versuchen</button></div>`;
       } else {
         body = liveBannerHTML(region) + foehnBannerHTML(region)
-          + `<div class="sl-list">${out.map(siteRowHTML).join("")}</div>`
+          + `<div class="sl-list">${groupedRowsHTML(out)}</div>`
           + (missing ? `<p class="rg-note">${missing} von ${region.sites.length} Startpl&auml;tzen ohne Daten.</p>` : "");
         if (regionToday[region.id] && regionToday[region.id].length) updateStormMode(regionToday[region.id]);
       }
@@ -5051,28 +5235,44 @@
     const region = REGIONS.find(r => r.id === id);
     if (!region) return;
     rg.regionId = id;
+    rg.superId = superOf(id) ? superOf(id).id : null;
     reportRegionId = id; // der Flugwetterbericht folgt der gewählten Region
     if (push !== false) { try { history.pushState({ rg: id }, ""); } catch (e) { /* z.B. eingebettet: ohne Verlauf weiter */ } }
     rgRender();
     window.scrollTo(0, 0);
-    if (id !== "bayerwald") rgEnsureFoehn();
+    if (!region.flat) rgEnsureFoehn();
     if (!rgData[id]) rgFetchRegion(region).then(() => { if (rg.regionId === id) rgRender(); });
     rgLoadPilots(region);
   }
 
   function rgShowOverview() {
     rg.regionId = null;
+    rg.superId = null;
     rgRender();
     window.scrollTo(0, 0);
   }
 
-  // Zurück: mit dem System-Zurück (Handy-Geste) und dem Button zur Übersicht,
-  // statt die App zu verlassen.
+  function rgOpenSuper(id, push) {
+    if (!SUPER_REGIONS.some(x => x.id === id)) return;
+    rg.regionId = null;
+    rg.superId = id;
+    if (push !== false) { try { history.pushState({ sup: id }, ""); } catch (e) { /* ohne Verlauf weiter */ } }
+    rgRender();
+    window.scrollTo(0, 0);
+  }
+
+  // Zurück: mit dem System-Zurück (Handy-Geste) und dem Button eine Ebene hoch,
+  // statt die App zu verlassen. Region -> Oberregion -> Übersicht.
   function rgGoBack() {
-    if (history.state && history.state.rg) history.back(); else rgShowOverview();
+    if (history.state && (history.state.rg || history.state.sup)) { history.back(); return; }
+    if (rg.regionId) { const sr = superOf(rg.regionId); if (sr) { rgOpenSuper(sr.id, false); return; } }
+    rgShowOverview();
   }
   window.addEventListener("popstate", e => {
-    if (e.state && e.state.rg) rgOpenRegion(e.state.rg, false); else rgShowOverview();
+    const st = e.state || {};
+    if (st.rg) rgOpenRegion(st.rg, false);
+    else if (st.sup) rgOpenSuper(st.sup, false);
+    else rgShowOverview();
   });
 
   function rgReload() {
@@ -5087,13 +5287,21 @@
     rgLoadAll(true);
     const openRegion = rg.regionId && REGIONS.find(r => r.id === rg.regionId);
     if (openRegion) rgLoadPilots(openRegion, true);
-    if (rg.regionId && rg.regionId !== "bayerwald") rgEnsureFoehn();
+    if (rg.regionId && !REGIONS.find(r => r.id === rg.regionId).flat) rgEnsureFoehn();
   }
 
   rgEl.addEventListener("click", e => {
     const t = e.target;
     const tile = t.closest(".rg-tile");
+    if (tile && tile.dataset.super) { rgOpenSuper(tile.dataset.super); return; }
     if (tile) { rgOpenRegion(tile.dataset.region); return; }
+    const mtn = t.closest(".sl-mountain[data-mountain]");
+    if (mtn) {
+      const k = mtn.dataset.mountain;
+      if (rg.openMountains.has(k)) rg.openMountains.delete(k); else rg.openMountains.add(k);
+      rgRender();
+      return;
+    }
     if (t.closest(".rg-back")) { rgGoBack(); return; }
     const dayBtn = t.closest(".rg-day");
     if (dayBtn) {
