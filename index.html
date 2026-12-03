@@ -454,10 +454,14 @@
   .fog-info { color: #a9b8c8; background: rgba(169,184,200,.12); }
   .wt-badge { color: #e8a53d; background: rgba(232,165,61,.13); }
   /* Oberregionen, Altmühltal-Kachel, Berg-Gruppen */
-  .sky-text { display: flex; align-items: flex-end; justify-content: flex-end; text-align: right; padding: 0 0.9rem 0.7rem; }
-  .sky-text span { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700;
-    font-size: clamp(1.05rem, 4.2vw, 1.5rem); letter-spacing: .02em; color: rgba(255,255,255,.30);
-    transform: rotate(-4deg); text-transform: uppercase; line-height: 1.15; }
+  .sky-art.sky-clown svg.clown-svg { top: 0; height: 100%; }
+  .rg-hero .clown-text { top: auto; bottom: 0.8rem; right: 0.9rem; max-width: 38%; }
+  .sky-art.sky-clown::after { background: linear-gradient(180deg, transparent 55%, rgba(10,6,24,.55) 100%); }
+  .clown-text { position: absolute; right: 0.5rem; top: 0.6rem; z-index: 1; max-width: 42%; text-align: right;
+    font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 800; text-transform: uppercase;
+    font-size: clamp(0.62rem, 2.2vw, 0.85rem); line-height: 1.1; letter-spacing: .03em;
+    color: #fff; text-shadow: 0 1px 0 #7b2fbf, 0 0 6px rgba(0,0,0,.8); transform: rotate(-4deg);
+    background: rgba(230,57,70,.85); padding: 0.2rem 0.45rem; border-radius: 6px; }
   .sl-group-info { display: block; font-size: 0.74rem; color: var(--muted); margin-top: 0.1rem; }
   .sl-chev { margin-left: 0.4rem; font-size: 0.62rem; opacity: .8; }
   .sl-subrows { display: flex; flex-direction: column; gap: 0.4rem; margin: -0.1rem 0 0.4rem 1.4rem;
@@ -4912,7 +4916,32 @@
   function ridgeSVG(region) {
     if (ridgeCache[region.id]) return ridgeCache[region.id];
     if (region.tileText) {
-      return (ridgeCache[region.id] = `<span class="sky-art sky-text" aria-hidden="true"><span>${rgEsc(region.tileText)}</span></span>`);
+      // Altmühltal: statt Bergsilhouette ein großes Clownsgesicht als Hintergrund.
+      const clown = `<svg class="clown-svg" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="clownBg" cx="70%" cy="45%" r="80%"><stop offset="0" stop-color="#ffd23f"/><stop offset=".55" stop-color="#ff7a3d"/><stop offset="1" stop-color="#7b2fbf"/></radialGradient>
+          <linearGradient id="clownShade" x1="0" x2="1"><stop offset="0" stop-color="rgba(10,6,24,.78)"/><stop offset=".55" stop-color="rgba(10,6,24,.25)"/><stop offset="1" stop-color="rgba(10,6,24,0)"/></linearGradient>
+        </defs>
+        <rect width="200" height="120" fill="url(#clownBg)"/>
+        <g opacity=".35" fill="#fff">${Array.from({ length: 14 }, (_, i) => `<circle cx="${(i * 37) % 200}" cy="${(i * 53) % 120}" r="${2 + (i % 3)}"/>`).join("")}</g>
+        <g transform="translate(138 64)">
+          <circle cx="-50" cy="-8" r="22" fill="#2ec4b6"/><circle cx="-56" cy="-28" r="15" fill="#2ec4b6"/><circle cx="-44" cy="12" r="14" fill="#2ec4b6"/>
+          <circle cx="50" cy="-8" r="22" fill="#2ec4b6"/><circle cx="56" cy="-28" r="15" fill="#2ec4b6"/><circle cx="44" cy="12" r="14" fill="#2ec4b6"/>
+          <path d="M-14 -50 L0 -88 L14 -50 Z" fill="#e63946"/><circle cx="0" cy="-90" r="6" fill="#fff"/>
+          <circle r="48" fill="#fff8f0"/>
+          <path d="M-30 -22 L-20 -38 L-10 -22 L-20 -6 Z" fill="#3a86ff"/><path d="M10 -22 L20 -38 L30 -22 L20 -6 Z" fill="#3a86ff"/>
+          <circle cx="-20" cy="-22" r="5" fill="#111"/><circle cx="20" cy="-22" r="5" fill="#111"/>
+          <circle cx="-18.5" cy="-23.5" r="1.6" fill="#fff"/><circle cx="21.5" cy="-23.5" r="1.6" fill="#fff"/>
+          <path d="M-31 -44 Q-20 -52 -9 -44" stroke="#111" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M9 -44 Q20 -52 31 -44" stroke="#111" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="-30" cy="8" r="7" fill="#ff8fab" opacity=".7"/><circle cx="30" cy="8" r="7" fill="#ff8fab" opacity=".7"/>
+          <path d="M-32 14 Q0 52 32 14 Q0 30 -32 14 Z" fill="#e63946"/>
+          <path d="M-22 21 Q0 34 22 21 L20 26 Q0 38 -20 26 Z" fill="#fff"/>
+          <circle cx="0" cy="0" r="11" fill="#e63946"/><circle cx="-3.5" cy="-3.5" r="3" fill="#fff" opacity=".6"/>
+        </g>
+        <rect width="200" height="120" fill="url(#clownShade)"/>
+      </svg>`;
+      return (ridgeCache[region.id] = `<span class="sky-art sky-clown" aria-hidden="true">${clown}<span class="clown-text">${rgEsc(region.tileText)}</span></span>`);
     }
     if (!region.sites) { // Oberregion: Kontur der ersten Unterregion mit eigenem Seed
       const look = REGION_LOOK[region.id] || { seed: 3, hurst: 0.6 };
